@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canchas Gol AXM - Reservas y Torneos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --primary-dark: #1e8449;
+            --dark-color: #1a1a1a;
+            --light-bg: #f5f7fa;
+            --text-color: #333333;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        header h1 { font-size: 3.5rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        header p { font-size: 1.3rem; font-weight: 300; opacity: 0.95; }
+
+        main { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        .section-title {
+            text-align: center; font-size: 2rem; margin-bottom: 40px; color: var(--dark-color);
+            position: relative; padding-bottom: 10px;
+        }
+        .section-title::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 80px; height: 4px; background-color: var(--primary-color); border-radius: 2px;
+        }
+
+        /* ----- SECCIÓN DE CANCHAS ----- */
+        .canchas-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px; margin-bottom: 60px;
+        }
+
+        .cancha-card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: var(--card-shadow); transition: transform 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        .cancha-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .cancha-img { width: 100%; height: 220px; object-fit: cover; }
+        .cancha-body { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .cancha-tipo { display: inline-block; background-color: #e8f8f0; color: var(--primary-color); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; align-self: flex-start; }
+        .cancha-nombre { font-size: 1.4rem; color: var(--dark-color); margin-bottom: 15px; }
+        
+        .cancha-estado { background-color: #f8f9fa; border-left: 4px solid var(--primary-color); padding: 12px; border-radius: 4px; font-size: 0.9rem; margin-bottom: 20px; }
+        .cancha-estado ul { list-style: none; }
+        
+        .btn-principal { background-color: var(--dark-color); color: white; border: none; padding: 12px 20px; font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn-principal:hover { background-color: var(--primary-color); }
+
+        /* ----- SECCIÓN DE TORNEOS ----- */
+        .torneos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px; margin-bottom: 60px;
+        }
+
+        .torneo-card {
+            background: linear-gradient(135deg, #1a1a1a, #2c3e50); color: white;
+            padding: 30px; border-radius: 16px; text-align: center; box-shadow: var(--card-shadow);
+            border-bottom: 5px solid var(--primary-color);
+        }
+        .torneo-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: var(--primary-color); }
+        .torneo-info { margin-bottom: 20px; font-size: 1.05rem; }
+        .torneo-info span { display: block; margin-bottom: 8px; }
+        .premio { font-size: 1.3rem; font-weight: 700; color: #f1c40f; margin: 15px 0; }
+        
+        .btn-torneo { background-color: var(--primary-color); color: white; border: none; padding: 10px 20px; font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn-torneo:hover { background-color: #219653; }
+
+        /* ----- VENTANA MODAL ----- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+        }
+
+        .modal-box {
+            background: white; padding: 35px; border-radius: 16px; width: 100%; max-width: 500px; position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; color: #999; }
+        .modal-box h3 { margin-bottom: 20px; color: var(--dark-color); font-size: 1.5rem; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 0.95rem; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; font-size: 1rem; }
+        
+        .btn-confirmar-reserva { background-color: var(--primary-color); color: white; border: none; padding: 14px; width: 100%; font-size: 1.1rem; font-weight: 600; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+        .btn-confirmar-reserva:disabled { background-color: #95a5a6; cursor: not-allowed; }
+
+        @media (max-width: 768px) { header h1 { font-size: 2.3rem; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Canchas Gol AXM</h1>
+        <p>Las mejores canchas del Eje Cafetero</p>
+    </header>
+
+    <main>
+        <h2 class="section-title">Nuestras Canchas</h2>
+        <div class="canchas-grid" id="grid-canchas"></div>
+
+        <h2 class="section-title" style="margin-top: 60px;">Próximos Torneos</h2>
+        <div class="torneos-grid">
+            
+            <div class="torneo-card">
+                <h3>Copa Ciudad Milagro</h3>
+                <div class="torneo-info">
+                    <span>📅 <strong>Fecha:</strong> 15 de Agosto</span>
+                    <span>👥 <strong>Categoría:</strong> Fútbol 11 (Libre)</span>
+                    <div class="premio">🏆 Premio: $3.500.000 COP</div>
+                </div>
+                <button class="btn-torneo" onclick="alert('Redirigiendo a WhatsApp para inscripción de equipo...')">Inscribir a este Torneo</button>
+            </div>
+
+            <div class="torneo-card">
+                <h3>Liga Nocturna Cuyabra</h3>
+                <div class="torneo-info">
+                    <span>📅 <strong>Fecha:</strong> 2 de Septiembre</span>
+                    <span>👥 <strong>Categoría:</strong> Fútbol 8 (Empresarial)</span>
+                    <div class="premio">🏆 Premio: $2.000.000 COP</div>
+                </div>
+                <button class="btn-torneo" onclick="alert('Redirigiendo a WhatsApp para inscripción de equipo...')">Inscribir a este Torneo</button>
+            </div>
+
+            <div class="torneo-card">
+                <h3>Torneo Relámpago AXM</h3>
+                <div class="torneo-info">
+                    <span>📅 <strong>Fecha:</strong> Sábados de Octubre</span>
+                    <span>👥 <strong>Categoría:</strong> Fútbol 5 (Universitario)</span>
+                    <div class="premio">🏆 Premio: $1.200.000 COP</div>
+                </div>
+                <button class="btn-torneo" onclick="alert('Redirigiendo a WhatsApp para inscripción de equipo...')">Inscribir a este Torneo</button>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="reserva-modal">
+        <div class="modal-box">
+            <span class="modal-close" id="btn-cerrar-modal">&times;</span>
+            <h3 id="modal-titulo-cancha">Reservar Cancha</h3>
+            
+            <form id="formulario-reserva">
+                <input type="hidden" id="input-cancha-nombre">
+                <input type="hidden" id="input-cancha-tipo">
+
+                <div class="form-group">
+                    <label>Nombre Completo:</label>
+                    <input type="text" id="txt-nombre" required placeholder="Ej. Juan Pérez">
+                </div>
+
+                <div class="form-group">
+                    <label>Correo Electrónico:</label>
+                    <input type="email" id="txt-correo" required placeholder="ejemplo@correo.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha del Alquiler:</label>
+                    <input type="date" id="date-fecha" required onchange="actualizarHorasDisponibles()">
+                </div>
+
+                <div class="form-group">
+                    <label>Horarios Disponibles:</label>
+                    <select id="select-hora" required>
+                        <option value="">Selecciona primero una fecha</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-confirmar-reserva" id="btn-submit-form">CONFIRMAR RESERVA</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ====================================================================
+           1. CONFIGURACIÓN EMAILJS
+           IMPORTANTE: Debes poner tu Public Key real abajo donde dice "TU_PUBLIC_KEY"
+           ==================================================================== */
+        emailjs.init("iv4rDPfKeIVD57y3M"); // <--- ¡No olvides poner tu llave aquí!
+
+        /* ====================================================================
+           2. BASE DE DATOS Y ESTADO (Algoritmia de Memoria Temporal)
+           ==================================================================== */
+        
+        // Diccionario para guardar horas ocupadas por fecha y cancha.
+        // Ejemplo de cómo se guardará en memoria: { "Cancha 1_2026-07-20": ["2:00 PM a 3:00 PM"] }
+        let reservasOcupadas = {};
+
+        const baseDatosCanchas = [
+            {
+                id: 1, nombre: "Cancha 1 - La Bombonera", tipo: "Fútbol 11", codigoTipo: "F11",
+                imagen: "https://www.comfenalcosantander.com.co/wp-content/uploads/2024/07/Sede-recreacional-floridablanca-gal-comfenalco-santander-11.jpg",
+                grama: "Natural (Excelente estado)", iluminacion: "LED Profesional", drenaje: "Filtros nuevos"
+            },
+            {
+                id: 2, nombre: "Cancha 2 - El Campín", tipo: "Fútbol 11", codigoTipo: "F11",
+                imagen: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiaSWnekiFRIjEnozOhh9klkhKU4mQl0ojIyDqiTO97o7HsAJ0anZb40OFHGc9UXnSUSGis9ag3EPOL8QfkW5N-NQ7su5CPTb1Yn9OqQaqaYo7JUivfxRdhg1jGk6AkTyNB4XdWgy7ui2k/s1600/index1.jpg",
+                grama: "Natural (Recién podada)", iluminacion: "LED Profesional", drenaje: "Óptimo para lluvia"
+            },
+            {
+                id: 3, nombre: "Cancha 3 - El Cilindro", tipo: "Fútbol 8", codigoTipo: "F8",
+                imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwASkn-WEMiwNEhTIuKcDB4ta1jkorGGJl7g&s",
+                grama: "Sintética Monofila", iluminacion: "Halógenos 90%", drenaje: "Evacuación perimetral"
+            },
+            {
+                id: 4, nombre: "Cancha 4 - La Jaula AXM", tipo: "Fútbol 5", codigoTipo: "F5",
+                imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2TAuvVZ6OKh9mXTbJHWJj1OIi8ioVqi2kLw&s",
+                grama: "Sintética estándar", iluminacion: "LED 100%", drenaje: "Techada"
+            },
+            {
+                id: 5, nombre: "Cancha 5 - Maracaná Corto", tipo: "Fútbol 5", codigoTipo: "F5",
+                imagen: "https://espaciosdeportivos.lat/wp-content/uploads/2020/08/canchas-futbol-5.jpg",
+                grama: "Sintética Premium", iluminacion: "LED Alta potencia", drenaje: "Techada"
+            }
+        ];
+
+        /* ====================================================================
+           3. RENDERIZADO VISUAL
+           ==================================================================== */
+        function cargarCanchas() {
+            const contenedor = document.getElementById('grid-canchas');
+            contenedor.innerHTML = baseDatosCanchas.map(cancha => `
+                <div class="cancha-card">
+                    <img src="${cancha.imagen}" class="cancha-img" alt="${cancha.nombre}">
+                    <div class="cancha-body">
+                        <div>
+                            <span class="cancha-tipo">${cancha.tipo}</span>
+                            <h3 class="cancha-nombre">${cancha.nombre}</h3>
+                            <div class="cancha-estado">
+                                <ul>
+                                    <li>🌿 <strong>Grama:</strong> ${cancha.grama}</li>
+                                    <li>💡 <strong>Luz:</strong> ${cancha.iluminacion}</li>
+                                    <li>🌧️ <strong>Drenaje:</strong> ${cancha.drenaje}</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <button class="btn-principal" onclick="abrirModal('${cancha.nombre}', '${cancha.codigoTipo}')">
+                            RESERVAR CANCHA
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ====================================================================
+           4. ALGORITMO DE FILTRADO DE HORARIOS (Bloquea horas reservadas)
+           ==================================================================== */
+        function actualizarHorasDisponibles() {
+            const tipoCancha = document.getElementById('input-cancha-tipo').value;
+            const nombreCancha = document.getElementById('input-cancha-nombre').value;
+            const fechaSeleccionada = document.getElementById('date-fecha').value;
+            const selectHora = document.getElementById('select-hora');
+            
+            selectHora.innerHTML = ""; // Limpiar dropdown
+
+            if (!fechaSeleccionada) {
+                selectHora.innerHTML = `<option value="">Selecciona primero una fecha</option>`;
+                return;
+            }
+
+            // Llave única para buscar en nuestro diccionario de reservas
+            const llaveBusqueda = `${nombreCancha}_${fechaSeleccionada}`;
+            const horasBloqueadas = reservasOcupadas[llaveBusqueda] || [];
+
+            const formato12h = (h) => {
+                if (h === 12) return "12:00 PM";
+                if (h > 12) return `${h - 12}:00 PM`;
+                return `${h}:00 AM`;
+            };
+
+            let hayHorasDisponibles = false;
+
+            // Generar horas según el tipo (F11 cada 2h, F5/F8 cada 1h)
+            let saltoHora = (tipoCancha === "F11") ? 2 : 1;
+            let horaInicio = (tipoCancha === "F11") ? 11 : 14; // 11 AM vs 2 PM
+            let horaFin = (tipoCancha === "F11") ? 20 : 22; // 8 PM vs 10 PM
+
+            for (let h = horaInicio; h < horaFin; h += saltoHora) {
+                let textoHora = `${formato12h(h)} a ${formato12h(h + saltoHora)}`;
+                
+                // CONDICIÓN LÓGICA: Si la hora NO está en el array de bloqueadas, la dibuja
+                if (!horasBloqueadas.includes(textoHora)) {
+                    let opcion = document.createElement('option');
+                    opcion.value = textoHora;
+                    opcion.textContent = textoHora;
+                    selectHora.appendChild(opcion);
+                    hayHorasDisponibles = true;
+                }
+            }
+
+            if (!hayHorasDisponibles) {
+                selectHora.innerHTML = `<option value="">❌ Todo reservado este día</option>`;
+                document.getElementById('btn-submit-form').disabled = true;
+            } else {
+                document.getElementById('btn-submit-form').disabled = false;
+            }
+        }
+
+        /* ====================================================================
+           5. CONTROLADORES DEL MODAL
+           ==================================================================== */
+        const modal = document.getElementById('reserva-modal');
+        
+        window.abrirModal = (nombreCancha, codigoTipo) => {
+            document.getElementById('modal-titulo-cancha').textContent = `Reservar: ${nombreCancha}`;
+            document.getElementById('input-cancha-nombre').value = nombreCancha;
+            document.getElementById('input-cancha-tipo').value = codigoTipo;
+            document.getElementById('date-fecha').value = ""; // Limpiar fecha
+            document.getElementById('select-hora').innerHTML = `<option value="">Selecciona primero una fecha</option>`;
+            
+            // Forzar fecha mínima seleccionable al día de hoy
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('date-fecha').setAttribute('min', hoy);
+            
+            modal.style.display = "flex";
+        };
+
+        document.getElementById('btn-cerrar-modal').onclick = () => modal.style.display = "none";
+
+        /* ====================================================================
+           6. PROCESAMIENTO DE RESERVA Y ENVÍO DE CORREO
+           ==================================================================== */
+        document.getElementById('formulario-reserva').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-form');
+            btn.innerText = "PROCESANDO..."; btn.disabled = true;
+
+            const datosReserva = {
+                nombre_cliente: document.getElementById('txt-nombre').value,
+                correo_cliente: document.getElementById('txt-correo').value,
+                fecha_reserva: document.getElementById('date-fecha').value,
+                hora_reserva: document.getElementById('select-hora').value,
+                nombre_cancha: document.getElementById('input-cancha-nombre').value
+            };
+
+            try {
+                // ENVÍO DE CORREO CON TUS IDs PRECONFIGURADOS
+                await emailjs.send("service_gposfg3", "template_61fzqqk", datosReserva);
+                
+                // GUARDAR ESTADO: Bloquear la hora para futuros usuarios
+                const llaveGuardado = `${datosReserva.nombre_cancha}_${datosReserva.fecha_reserva}`;
+                if (!reservasOcupadas[llaveGuardado]) reservasOcupadas[llaveGuardado] = [];
+                reservasOcupadas[llaveGuardado].push(datosReserva.hora_reserva);
+
+                alert(`¡Éxito! ⚽\nReserva confirmada en ${datosReserva.nombre_cancha}.\nRevisa tu correo: ${datosReserva.correo_cliente}`);
+                
+                modal.style.display = "none";
+                document.getElementById('formulario-reserva').reset();
+            } catch (error) {
+                alert("Hubo un error al enviar el correo. Revisa que tu Public Key esté correcta.");
+            } finally {
+                btn.innerText = "CONFIRMAR RESERVA"; btn.disabled = false;
+            }
+        };
+
+        // Arrancar la app
+        cargarCanchas();
+    </script>
+</body>
+</html>
